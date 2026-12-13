@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bound By Love — Proposal Maker v2</title>
+<style>
+:root{--paper:#f7f4ec;--ink:#302820;--muted:#766d63;--line:#c9c0b4;--panel:#fff;--bg:#f2efe8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,sans-serif}
+.topbar{position:sticky;top:0;z-index:20;background:#171715;color:#fff;padding:13px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font:16px Georgia,serif;letter-spacing:1.5px}
+.actions{display:flex;gap:8px}
+button{border:0;border-radius:5px;padding:9px 13px;background:#eeeae2;color:#302820;font-weight:700;cursor:pointer}
+button.primary{background:#ded8ce}button.dark{background:#514b43;color:white}button.remove{background:#f5e8e6;color:#98483e;padding:6px 9px;font-size:11px}
+.app{max-width:1500px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(320px,430px) minmax(0,1fr);gap:18px;align-items:start}
+.editor{background:transparent;min-width:0}
+.section{background:#fff;border-radius:10px;padding:16px;margin-bottom:13px;box-shadow:0 1px 5px #00000008}
+.section h2{font-size:15px;margin:0 0 13px;font-weight:700}
+.section .sub{font-size:11px;color:#887f74;margin:-5px 0 10px;line-height:1.4}
+label{display:block;font-size:10px;color:#7a7167;margin:8px 0 4px}
+.field-label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.selectall{font-size:10px;padding:4px 7px;background:#f0eee9;color:#554c42}
+input,select,textarea{width:100%;border:1px solid #ddd8cf;border-radius:5px;padding:9px 8px;font:12px Arial,sans-serif;color:#302820;background:#fff;min-width:0}
+textarea{min-height:58px;resize:vertical;line-height:1.4}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.entry{border:1px solid #e5e0d8;border-radius:7px;padding:10px;margin:9px 0}
+.entryhead{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:5px}
+.inline{display:flex;gap:7px;align-items:center}
+.inline>*{min-width:0}
+.role-row{display:grid;grid-template-columns:minmax(0,1fr) 74px 30px;gap:6px;margin:6px 0}
+.service-row{display:grid;grid-template-columns:minmax(0,1fr) 92px 30px;gap:6px;margin:6px 0}
+.addrow{width:100%;margin-top:7px;background:#f0eee9}
+.common{background:#fff;border:1px solid #ddd8cf}
+.preview{min-width:0}
+.page-content{margin-top:16mm}
+.layout-controls{display:grid;grid-template-columns:1fr 90px;gap:8px;align-items:center;margin:8px 0}
+.layout-controls label{margin:0}
+.page{width:210mm;height:297mm;min-height:297mm;margin:0 auto 18px;background:var(--paper);padding:24mm 20mm 22mm;position:relative;box-shadow:0 4px 22px #00000012;overflow:hidden;page-break-after:always;font-family:Georgia,"Times New Roman",serif}
+.page:last-child{page-break-after:auto}
+.pagehead{display:flex;align-items:center;gap:12px;font-size:8pt;letter-spacing:2px;font-weight:bold;white-space:nowrap}
+.pagehead .rule{height:1px;background:var(--line);flex:1}
+.pagehead .right{font-weight:normal;font-size:7pt}
+.page-one{display:flex;flex-direction:column;align-items:center;padding:18mm 20mm 22mm}
+.page1-brand{width:100%;font-size:34pt;letter-spacing:4px;display:block;text-align:center;white-space:normal;line-height:1.15;flex:0 0 auto}
+.page1-brand .right{display:block;font-family:Arial,sans-serif;font-size:8pt;letter-spacing:4px;margin-top:5mm}
+.cover-intro{text-align:center;margin:15mm auto 13mm;max-width:145mm;width:100%;flex:0 0 auto}
+.cover-intro .tagline{font-size:9pt;line-height:1.55;margin:0 auto;max-width:125mm;text-align:center}
+.page-one .client-intro{max-width:145mm;width:100%;margin:0 auto;text-align:center;padding-top:8mm;border-top:1px solid var(--line);flex:0 0 auto}
+.client-intro .copy{max-width:125mm;margin:0 auto;text-align:center}
+.client-intro h3{text-align:center;margin:0 auto 5mm}
+.client-intro p{text-align:center;margin:0 auto 4mm}
+.client-intro h3{margin-bottom:4mm}
+.footer{position:absolute;bottom:10mm;left:0;right:0;text-align:center;color:var(--muted);font-size:8pt}
+h1{font-size:31pt;line-height:1.08;font-weight:normal;margin:0}
+h3{font-size:9pt;letter-spacing:1.7px;margin:0 0 4mm}
+p{font-size:10pt;line-height:1.55;margin:0 0 4mm}
+.italic{font-style:italic}.center{text-align:center}.small{font-size:8pt;color:var(--muted)}
+.about-copy{font-size:8.5pt!important;line-height:1.45;margin-top:0!important}
+.getintouch{margin-top:8mm;padding-top:5mm;border-top:1px solid var(--line)}
+.getintouch h3{margin-bottom:3mm}.getintouch p{font-size:8.5pt;line-height:1.5;margin:0}
+.ruleline{height:1px;background:var(--line);margin:10mm 0 7mm}
+.page-one .ruleline{width:100%;flex:0 0 auto;margin:10mm 0 7mm}
+.page-one .metrics{width:100%;margin-top:8mm;flex:0 0 auto}
+.page-one .metric{padding:3mm 2mm}
+.page-one .metric strong{margin-bottom:4mm}
+.page-one .closing-line{margin:0 auto;text-align:center;max-width:145mm;flex:0 0 auto}
+.intro{display:block;margin:0;min-height:0}
+.intro .copy{border:0;padding:0}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12mm;text-align:center}
+.metric{text-align:center;padding:4mm 2mm;border-right:1px solid var(--line);min-width:0}
+.metric:last-child{border:0}.metric strong{display:block;font-size:25pt;font-weight:normal;margin-bottom:5mm}
+.metric span{display:block;font-size:8pt;font-weight:bold;letter-spacing:1.5px;line-height:1.5}
+table{width:100%;border-collapse:collapse;margin-top:9mm;table-layout:fixed}
+th{text-align:left;font-size:8pt;letter-spacing:.7px;padding:4mm 2mm;border-bottom:1px solid var(--line)}
+td{font-size:8.5pt;padding:5mm 2mm;border-bottom:1px solid #ded8ce;vertical-align:top;overflow-wrap:anywhere}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12mm}
+.col{padding:4mm 0}.col+.col{border-left:1px solid var(--line);padding-left:9mm}
+.coverage{display:grid;grid-template-columns:1fr 1fr;margin-top:8mm}
+.coverage .item{padding:6mm 5mm 6mm 0;border-top:1px solid var(--line)}
+.coverage .item:nth-child(even){padding-left:8mm;border-left:1px solid var(--line)}
+.package{display:flex;justify-content:space-between;gap:10mm;padding:6mm 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.price{font-size:20pt;white-space:nowrap}
+ul{padding-left:5mm;margin:2mm 0;font-size:9pt;line-height:1.65}
+@media(max-width:1050px){.app{grid-template-columns:1fr}.page{width:100%;height:auto;min-height:unset}.editor{max-width:700px;margin:auto}}
+@page{size:A4;margin:0}
+@media print{
+ body{background:white}.topbar,.editor{display:none!important}.app{display:block;padding:0;margin:0}.preview{width:100%}
+ .page{width:210mm;height:297mm;min-height:297mm;margin:0;box-shadow:none;break-after:page;overflow:hidden;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .page:last-child{break-after:auto}
+ table tr{break-inside:avoid;page-break-inside:avoid}
+ .event-entry,.role-row{break-inside:avoid}
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f7f2e9">
+</head>
+<body>
+<header class="topbar">
+ <div class="brand">BOUND BY LOVE <span style="font:10px Arial;letter-spacing:1px">· PROPOSAL MAKER</span></div>
+ <div class="actions"><button class="dark" onclick="printProposal()">Print / Save A4 PDF</button><button onclick="resetForm()">Reset</button></div>
+</header>
+<div class="app">
+<aside class="editor">
+ <section class="section">
+  <h2>01 · Client & proposal details</h2>
+  <div class="two">
+   <div><label>Client name *</label><input id="client" placeholder="Client name" value="Client Name"></div>
+   <div><label>Contact number</label><input id="contact" placeholder="+91"></div>
+   <div><label>Proposal date</label><input id="proposalDate" type="date"></div>
+   <div><label>Project title</label><input id="project" value="Wedding Photography & Cinematography"></div>
+   <div><label>Venue / location (optional)</label><input id="generalLocation" placeholder="Venue / city"></div>
+  </div>
+ </section>
+
+ <section class="section">
+  <h2>02 · Events & team allocation <button class="primary" style="float:right;padding:6px 9px;font-size:11px" onclick="addEvent()">+ Add event</button></h2>
+  <p class="sub">Enter an event name, its date and location, then add the crew members required for it.</p>
+  <datalist id="eventSuggestions">
+   <option value="Engagement"><option value="Haldi"><option value="Mehendi"><option value="Sangeeth"><option value="Wedding"><option value="Reception"><option value="Pre-wedding Shoot"><option value="Birthday">
+  </datalist><div id="events"></div>
+ </section>
+
+ <section class="section">
+  <h2>03 · Additional services</h2>
+  <p class="sub">Add prices only for services selected by the client. Unselected services will not appear in the PDF.</p>
+  <div id="services"></div>
+  <div class="two"><button class="addrow" onclick="addService()">+ Add additional service</button><button class="addrow common" onclick="addCommonServices()">Add common services</button></div>
+ </section>
+
+ <section class="section">
+  <h2>04 · Deliverables & inclusions</h2>
+  <label>Photography deliverables</label><textarea id="photoDeliverables">500–1,000 professionally edited photographs from all events, delivered within 60 days of payment clearance.</textarea>
+  <label>Cinematic film</label><textarea id="cinematic">One 3–5 minute cinematic wedding film, delivered within 60 days of payment clearance.</textarea>
+  <label>Traditional videos</label><textarea id="traditional">Full-length traditional documentary-style videos of all events, delivered within 75 days of payment clearance.</textarea>
+  <label>Hard drives & RAW data</label><textarea id="harddrive">Client to provide two 2TB external hard drives for working and backup. Drives will be returned with the agreed deliverables and raw data.</textarea>
+  <label>Albums / complimentary items</label><textarea id="albums">One 40-sheet album included complimentary. Additional albums will be charged separately.</textarea>
+  <label>Other inclusions / notes</label><textarea id="inclusions" placeholder="Any additional deliverables or inclusions"></textarea>
+ </section>
+
+ <section class="section">
+  <h2>05 · Payment schedule & terms</h2>
+  <div class="two">
+   <div><label>Total event package price (₹)</label><input id="amount" type="number" placeholder="480000"></div>
+   <div><label>Advance percentage (%)</label><input id="advance" type="number" value="50" min="0" max="100"></div>
+  </div>
+  <label>Payment schedule</label><textarea id="payment">50% advance payment along with two 2TB hard drives to confirm the booking and reserve the dates. Remaining 50% payment, along with transportation charges, is due 15 days before the final event.</textarea>
+  <label>Travel & accommodation</label><textarea id="travel">Client to arrange travel and accommodation for the shoot crew for all event dates.</textarea>
+  <label>Cancellation policy</label><textarea id="cancellation">If the project is cancelled after advance payment and team scheduling, a cancellation fee of 25% of the total order value applies. Refund of the remaining eligible amount may take up to 90 days.</textarea>
+  <label>Project closure</label><textarea id="closure">Once all agreed photographs and videos are delivered, the project will be considered closed. Further work requests may require separate arrangements.</textarea>
+  <label>Data responsibility</label><textarea id="data">After the hard drives are delivered, the client is responsible for storing and backing up the delivered data.</textarea>
+  <label>Additional terms / delivery notes</label><textarea id="terms" placeholder="Optional additional terms"></textarea>
+ </section>
+ <section class="section">
+  <h2>06 · Get in touch</h2>
+  <p class="sub">Your business contact details will appear at the bottom of Page 4. Leave any field blank if you do not want it shown.</p>
+  <label>Phone / WhatsApp</label><input id="businessPhone" placeholder="+91 XXXXX XXXXX">
+  <label>Instagram</label><input id="businessInstagram" placeholder="@boundbylove.stories">
+  <label>Email</label><input id="businessEmail" type="email" placeholder="your@email.com">
+ </section>
+ <section class="section">
+  <h2>07 · PDF page layout</h2>
+  <p class="sub">Move a whole section to Page 2, 3 or 4. This helps when a section needs more room. The PDF keeps the section together where possible.</p>
+  <div class="layout-controls"><label for="eventPage">Event Details</label><select id="eventPage"><option value="2">Page 2</option><option value="3">Page 3</option><option value="4">Page 4</option></select></div>
+  <div class="layout-controls"><label for="coveragePage">Coverage & Deliverables</label><select id="coveragePage"><option value="3">Page 3</option><option value="2">Page 2</option><option value="4">Page 4</option></select></div>
+  <div class="layout-controls"><label for="investmentPage">Investment & Terms</label><select id="investmentPage"><option value="4">Page 4</option><option value="3">Page 3</option><option value="2">Page 2</option></select></div>
+ </section>
+</aside>
+
+<main class="preview">
+ <!-- PAGE 1: deliberately matches the second reference image -->
+ <section class="page page-one">
+  <div class="pagehead page1-brand"><span>BOUND BY LOVE</span><span class="right">WEDDING PHOTOGRAPHY &amp; FILMS</span></div>
+  <div class="cover-intro">
+   <p class="italic tagline">Behind every beautiful story is a team that cares about every frame, every detail and every moment.</p>
+  </div>
+  <div class="intro client-intro">
+   <div class="copy"><h3>DEAR <span id="vClient">CLIENT NAME</span>,</h3>
+    <p>Thank you for considering Bound By Love to be part of your special occasions.</p>
+    <p>With over <span id="vYears">5+</span> years of experience, we have captured weddings and celebrations across India. We believe in keeping things natural, capturing real emotions and preserving moments that matter.</p>
+    <p>We look forward to being part of your story.</p><p class="small" id="vContact"></p>
+   </div>
+  </div>
+  <div class="ruleline"></div><h3 class="center">WHY CHOOSE US</h3>
+  <div class="metrics">
+   <div class="metric"><strong id="vYearsMetric">5+</strong><span>YEARS OF<br>EXPERIENCE</span></div>
+   <div class="metric"><strong id="vCount">300+</strong><span>WEDDINGS<br>CAPTURED</span></div>
+   <div class="metric"><strong style="font-size:19pt">ALL INDIA</strong><span>WIDE<br>COVERAGE</span></div>
+   <div class="metric"><strong>100%</strong><span>DEDICATION<br>TO EVERY STORY</span></div>
+  </div>
+  <div class="ruleline"></div><p class="center italic closing-line">A personal approach, thoughtful photography and a passion for capturing moments that last.</p>
+  <div class="footer">1</div>
+ </section>
+
+ <section class="page">
+  <div class="pagehead"><span>BOUND BY LOVE</span><span class="rule"></span><span class="right">WEDDING PHOTOGRAPHY &amp; FILMS</span></div>
+  <div class="page-content" id="page2Content"><div id="eventSection"><h1>EVENT DETAILS</h1><p class="italic">A clear overview of your selected events, dates, locations and assigned team.</p>
+   <p class="small" id="vProject"></p>
+   <table><thead><tr><th style="width:23%">EVENT</th><th style="width:20%">DATE</th><th style="width:27%">LOCATION</th><th style="width:30%">TEAM ALLOCATION</th></tr></thead><tbody id="vEvents"></tbody></table>
+  </div></div><div class="footer">2</div>
+ </section>
+
+ <section class="page">
+  <div class="pagehead"><span>BOUND BY LOVE</span><span class="rule"></span><span class="right">WEDDING PHOTOGRAPHY &amp; FILMS</span></div>
+  <div class="page-content" id="page3Content"><div id="coverageSection"><h1>COVERAGE &amp;<br>DELIVERABLES</h1>
+   <div class="coverage">
+    <div class="item"><h3>ADDITIONAL SERVICES</h3><p id="vServices"></p></div>
+    <div class="item"><h3>DELIVERABLES</h3><p id="vDeliverables"></p></div>
+    <div class="item"><h3>OTHER INCLUSIONS</h3><p id="vInclusions"></p></div>
+   </div>
+  </div></div><div class="footer">3</div>
+ </section>
+
+ <section class="page">
+  <div class="pagehead"><span>BOUND BY LOVE</span><span class="rule"></span><span class="right">WEDDING PHOTOGRAPHY &amp; FILMS</span></div>
+  <div class="page-content" id="page4Content"><div id="investmentSection"><h1>INVESTMENT</h1>
+   <div class="package" style="margin-top:9mm"><div><h3>PROJECT</h3><p id="vProjectTitle">Wedding Photography &amp; Cinematography</p></div><div style="text-align:right"><h3>TOTAL PACKAGE AMOUNT</h3><div class="price">₹ <span id="vAmount">[Amount]</span></div></div></div>
+   <div class="cols" style="margin-top:12mm"><div class="col"><h3>PAYMENT SCHEDULE</h3><p id="vPayment"></p></div><div class="col"><h3>ADDITIONAL SERVICES</h3><p id="vServicePrices"></p></div></div>
+   <div class="ruleline"></div><h3>TRAVEL, CANCELLATION &amp; TERMS</h3>
+   <p><b>Travel &amp; accommodation</b><br><span id="vTravel"></span></p>
+   <p><b>Cancellation policy</b><br><span id="vCancellation"></span></p>
+   <p><b>Project closure</b><br><span id="vClosure"></span></p>
+   <p><b>Data responsibility</b><br><span id="vData"></span></p>
+   <p id="vTerms"></p>
+   <div class="getintouch" id="vGetInTouchBlock">
+    <h3>GET IN TOUCH</h3>
+    <p id="vBusinessPhone"></p><p id="vBusinessInstagram"></p><p id="vBusinessEmail"></p>
+   </div>
+  </div></div><div class="footer">4</div>
+ </section>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+// One-tap select-all makes replacing the default copy much easier on a phone.
+document.querySelectorAll('.editor textarea').forEach(area=>{
+ const label=area.previousElementSibling;
+ if(label && label.tagName==='LABEL'){
+  const wrap=document.createElement('div');wrap.className='field-label';
+  label.parentNode.insertBefore(wrap,label);wrap.appendChild(label);
+  const btn=document.createElement('button');btn.type='button';btn.className='selectall';btn.textContent='Select all to replace';
+  btn.onclick=()=>{area.focus();area.select();};wrap.appendChild(btn);
+ }
+});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lines=id=>$(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
+function addEvent(data={}){
+ const box=document.createElement('div');box.className='entry event-entry';
+ box.innerHTML=`<div class="entryhead"><span>EVENT</span><button class="remove" type="button">Remove</button></div>
+ <div class="two"><div><label>Event name (type any event)</label><input class="event-name" list="eventSuggestions" placeholder="Type event name, e.g. Engagement" value="${esc(data.name||'')}"></div><div><label>Event date</label><input class="event-date" type="date" value="${esc(data.date||'')}"></div><div><label>Location</label><input class="event-location" placeholder="Venue / city" value="${esc(data.location||'')}"></div></div>
+ <div class="team-rows"></div><button class="addrow" type="button">+ Add team role</button>`;
+ box.querySelector('.remove').onclick=()=>{box.remove();render();saveDraft()};
+ box.querySelector('.event-name').oninput=()=>{render();saveDraft()};box.querySelector('.event-date').onchange=()=>{render();saveDraft()};box.querySelector('.event-location').oninput=()=>{render();saveDraft()};
+ box.querySelector('.addrow').onclick=()=>addRole(box);
+ $('events').appendChild(box);
+ const defaultRoles=['Traditional Photographer','Traditional Videographer','Candid Photographer','Candid Videographer'];
+ (data.roles||defaultRoles.map(name=>({name,count:1}))).forEach(r=>addRole(box,r.name,r.count));
+ render();saveDraft();
+}
+function addRole(box,role='',count=1){
+ const row=document.createElement('div');row.className='role-row';
+ row.innerHTML=`<input class="role-name" placeholder="Team role (e.g. Candid photographer)" value="${esc(role)}"><input class="role-count" type="number" min="0" placeholder="Qty" value="${esc(count)}"><button class="remove" type="button">×</button>`;
+ row.querySelectorAll('input').forEach(x=>x.addEventListener('input',()=>{render();saveDraft()}));
+ row.querySelector('button').onclick=()=>{row.remove();render();saveDraft()};
+ box.querySelector('.team-rows').appendChild(row);render();saveDraft();
+}
+function addService(name='',amount=''){
+ const row=document.createElement('div');row.className='service-row';
+ row.innerHTML=`<input class="service-name" placeholder="Service name" value="${esc(name)}"><input class="service-amount" placeholder="Amount ₹" value="${esc(amount)}"><button class="remove" type="button">×</button>`;
+ row.querySelectorAll('input').forEach(x=>x.addEventListener('input',()=>{render();saveDraft()}));
+ row.querySelector('button').onclick=()=>{row.remove();render();saveDraft()};
+ $('services').appendChild(row);render();saveDraft();
+}
+function addCommonServices(){[['Drone Coverage',''],['Live Streaming',''],['LED Wall Setup',''],['Photo Booth with Instant Prints','']].forEach(([n,a])=>addService(n,a))}
+function eventData(){return [...document.querySelectorAll('.event-entry')].map(box=>({name:box.querySelector('.event-name').value,date:box.querySelector('.event-date').value,location:box.querySelector('.event-location').value,roles:[...box.querySelectorAll('.role-row')].map(r=>({name:r.querySelector('.role-name').value,count:r.querySelector('.role-count').value})).filter(r=>r.name&&Number(r.count)>0)})).filter(e=>e.name||e.location)}
+function serviceData(){return [...document.querySelectorAll('.service-row')].map(r=>({name:r.querySelector('.service-name').value,amount:r.querySelector('.service-amount').value})).filter(x=>x.name)}
+function brLines(id){return lines(id).map(esc).join('<br>')}
+function render(){
+ $('vClient').textContent=$('client').value||'CLIENT NAME';$('vContact').textContent=$('contact').value;
+ // Keep the approved cover metrics even when optional editor fields are absent.
+ const yearsValue=$('years')?.value || '5+';
+ const weddingsValue=$('count')?.value || '300+';
+ $('vYears').textContent=yearsValue;
+ $('vYearsMetric').textContent=yearsValue;
+ $('vCount').textContent=weddingsValue;
+ $('vProject').textContent=$('project').value;$('vProjectTitle').textContent=$('project').value;
+ $('vEvents').innerHTML='';
+ eventData().forEach(e=>{let tr=document.createElement('tr');let crew=e.roles.map(r=>`${r.name}: ${r.count}`).join('<br>')||'—';let date=e.date?new Date(e.date+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';[e.name||'—',date,e.location||'—',crew].forEach((v,i)=>{let td=document.createElement('td');td.innerHTML=i===3?v.split('<br>').map(esc).join('<br>'):esc(v);tr.appendChild(td)});$('vEvents').appendChild(tr)});
+ if(!$('vEvents').children.length)$('vEvents').innerHTML='<tr><td colspan="4">Add an event in the proposal form to display its details here.</td></tr>';
+ let services=serviceData();$('vServices').innerHTML=services.length?services.map(x=>esc(x.name)).join('<br>'):'—';
+ $('vDeliverables').innerHTML=['photoDeliverables','cinematic','traditional','harddrive','albums'].map(brLines).filter(Boolean).join('<br><br>');
+ $('vInclusions').innerHTML=brLines('inclusions')||'As listed in the selected package.';
+ $('vAmount').textContent=$('amount').value?Number($('amount').value).toLocaleString('en-IN'):'[Amount]';
+ $('vPayment').textContent=$('payment').value;$('vServicePrices').innerHTML=services.length?services.map(x=>`${esc(x.name)}${x.amount?' — ₹'+esc(x.amount):''}`).join('<br>'):'No additional services selected.';
+ $('vTravel').textContent=$('travel').value;$('vCancellation').textContent=$('cancellation').value;$('vClosure').textContent=$('closure').value;$('vData').textContent=$('data').value;$('vTerms').textContent=$('terms').value;
+ const contactRows=[['businessPhone','vBusinessPhone'],['businessInstagram','vBusinessInstagram'],['businessEmail','vBusinessEmail']];contactRows.forEach(([input,output])=>$(output).textContent=$(input).value.trim());
+ $('vGetInTouchBlock').style.display=contactRows.some(([input])=>$(input).value.trim())?'block':'none';
+}
+function moveSection(sectionId,pageNumber){$('page'+pageNumber+'Content').appendChild($(sectionId));}
+function applyPageLayout(){moveSection('eventSection',$('eventPage').value);moveSection('coverageSection',$('coveragePage').value);moveSection('investmentSection',$('investmentPage').value);}
+['eventPage','coveragePage','investmentPage'].forEach(id=>$(id).addEventListener('change',()=>{applyPageLayout();render();saveDraft()}));
+function draftData(){
+ const fields={};document.querySelectorAll('.editor input[id],.editor textarea[id],.editor select[id]').forEach(el=>fields[el.id]=el.value);
+ return {fields,events:[...document.querySelectorAll('.event-entry')].map(box=>({name:box.querySelector('.event-name').value,date:box.querySelector('.event-date').value,location:box.querySelector('.event-location').value,roles:[...box.querySelectorAll('.role-row')].map(r=>({name:r.querySelector('.role-name').value,count:r.querySelector('.role-count').value}))})),services:[...document.querySelectorAll('.service-row')].map(r=>({name:r.querySelector('.service-name').value,amount:r.querySelector('.service-amount').value}))};
+}
+function saveDraft(){try{localStorage.setItem('bbl_proposal_draft_v3',JSON.stringify(draftData()))}catch(e){}}
+function restoreDraft(){try{const raw=localStorage.getItem('bbl_proposal_draft_v3');if(!raw)return false;const d=JSON.parse(raw);Object.entries(d.fields||{}).forEach(([id,val])=>{if($(id))$(id).value=val});(d.events||[]).forEach(e=>addEvent(e));(d.services||[]).forEach(x=>addService(x.name,x.amount));return true}catch(e){return false}}
+document.querySelectorAll('.editor input,.editor textarea,.editor select').forEach(el=>{el.addEventListener('input',()=>{render();saveDraft()});el.addEventListener('change',()=>{render();saveDraft()})});
+function printProposal(){
+ applyPageLayout();
+ render();
+ saveDraft();
+ // Call print directly from the tap handler; Android's local-file viewer can
+ // block delayed print calls that run after a timer.
+ try { window.print(); }
+ catch(err) {
+   alert('To save your PDF, open Chrome menu ⋮ → Share / Print → Save as PDF.');
+ }
+}
+function resetForm(){if(confirm('Reset all proposal details?')){localStorage.removeItem('bbl_proposal_draft_v3');location.reload()}}
+const restored=restoreDraft();
+if(!restored){const today=new Date();$('proposalDate').value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;addEvent();addService('Drone Coverage','');addService('Live Streaming','');addService('LED Wall Setup','');addService('Photo Booth with Instant Prints','');}
+applyPageLayout();render();saveDraft();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body></html>
